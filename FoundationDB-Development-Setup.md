@@ -69,7 +69,7 @@ docker run --rm `# delete (temporary) image after return` \
     -e BOOST_ROOT=/opt/boost_1_72_0 \
     -e USE_CCACHE=ON \
     ${ccache_args} \
-    foundationdb/devel:centos7-latest scl enable devtoolset-8 rh-python36 rh-ruby27 -- "$@"
+    foundationdb/devel:centos7-latest scl enable devtoolset-8 rh-python38 rh-ruby27 -- "$@"
 ```
 
 If you want to set additional environment variables in your docker environment you can add them to the command using the following syntax:
