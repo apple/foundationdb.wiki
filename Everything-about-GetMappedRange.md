@@ -1,4 +1,28 @@
-Tao Lin (04/21/2022)
+Update 01/25/2022
+
+GetMappedRangeV2 API has byte array in its request and reply, thus it can be extended easily(e.g. add new fields in request or reply).
+
+***
+
+Request Schema:The first byte is always version.Each field is a type code followed by the contents.
+
+**Version = 2**
+* byte[0] = version
+* byte[1] = type code of int *matchIndex*
+* byte[2-5] = *matchIndex* content in little endian
+* byte[6] = type code of bool *fetchLocalOnly*
+* byte[7] = *fetchLocalOnly* content
+
+***
+
+Reply Schema:The first byte is always version. Each field is a type code followed by the contents.
+
+**Version = 2**
+* byte[0] = version
+* byte[1] = type code of int *local*
+* byte[2] = *local* content
+
+***
 
 GetMappedRange is an *experimental* feature introduced in FDB 7.1. It is intended to improve the client throughput and reduce latency for a commonly used traffic pattern. An experiment with Record Layer shows that this optimization can get 4x client throughput on a certain workload.
 
