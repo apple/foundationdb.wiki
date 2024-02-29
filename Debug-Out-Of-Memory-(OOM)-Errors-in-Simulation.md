@@ -94,6 +94,12 @@ index 748050b37..8b7f999aa 100644
         // The abort method will send a SIGABRT, which causes the kernel to collect a coredump.
 ```
 
+Once we have the heap profile, we can generate the figure with unstripped `fdbserver` binary:
+
+```bash
+jeprof --show_bytes --pdf fdbserver jeprof.82759.48.i48.heap > figure.pdf
+```
+
 
 ### Option 2: Follow these steps to obtain heap profiles
 
