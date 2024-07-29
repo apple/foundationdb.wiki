@@ -18,7 +18,7 @@ with-malloc-conf=prof:true,prof_prefix:/var/tmp/fdbserver
    INSTALL_DIR "${JEMALLOC_DIR}"
 ```
 
-Note `--with-malloc-conf` option is used for configuring jemalloc. This is needed because `fdbmonitor` can't set the environmental variable `MALLOC_CONF` when invoking `fdbserver`.
+Note `--with-malloc-conf` option is used for configuring jemalloc. This is needed because `fdbmonitor` can't set the environmental variable `MALLOC_CONF` when invoking `fdbserver`. Build `fdb` with `USE_CUSTOM_JEMALLOC` (v7.3) set to `ON` to trigger a build that includes a `jemalloc` with above `--with-malloc-conf` changes.
 
 Another change needed is to remove `SignalSafeUnwind.*`, because `chain_dl_iterate_phdr` in glibc was overwritten in the file, which causes deadlocks during jemalloc initialization. As a result, `SlowTaskWorkload.actor.cpp` should also be removed. Finally, `flow` should be linked with `jemalloc` so that many binaries can link correctly.
 
@@ -100,6 +100,9 @@ Once we have the heap profile, we can generate the figure with unstripped `fdbse
 jeprof --show_bytes --pdf fdbserver jeprof.82759.48.i48.heap > figure.pdf
 ```
 
+The resultant `figure.pdf` has accounting of all `malloc` calls made by `fdb`; not counted are the `mmap` "magazine" allocations done by `FastAlloc`.
+
+See [Leak Checking](https://github.com/jemalloc/jemalloc/wiki/Use-Case%3A-Leak-Checking) and [Heap Profiling](https://github.com/jemalloc/jemalloc/wiki/Use-Case%3A-Heap-Profiling).
 
 ### Option 2: Follow these steps to obtain heap profiles
 
