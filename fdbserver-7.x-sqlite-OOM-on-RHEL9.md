@@ -1,4 +1,4 @@
-After running for a number of hours (10+), inexplicably, resident memory (RSS in ps, and RES in top) would start to rise in `fdbservers`  on `sqlite` running on `RHEL9` (9.4). Eventually we’d hit the configured maximum memory limit (`--memory`) and throw an `OOM`. This behavior was not present on an older version of the operating system.
+After running for a number of hours (10+), inexplicably, resident memory (RSS in ps, and RES in top) would start to rise in `fdbservers`  on `sqlite` running on `RHEL9` (9.4.x). Eventually we’d hit the configured maximum memory limit (`--memory`) and throw an `OOM`. This behavior was not present on an older version of the operating system.
 
 Undoing [TransparentHugePages (`THP`)](https://www.percona.com/blog/transparent-huge-pages-refresher/) as the global default stopped the OOMs. Instead of the RHEL9 default of `always`, we set it to `madvise`; this way, applications that can make use of `THP` still have access but `THP` is not default.
 
