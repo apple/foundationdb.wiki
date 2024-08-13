@@ -6,4 +6,4 @@ Undoing [TransparentHugePages (`THP`)](https://www.percona.com/blog/transparent-
 
 > DBs commonly disable `THP`: [Disabling Transparent HugePages](https://docs.oracle.com/en/database/oracle/oracle-database/19/ladbi/disabling-transparent-hugepages.html) when you run OracleDB; [Transparent Huge Pages: Why We Disable It for Databases | PingCAP](https://www.pingcap.com/blog/transparent-huge-pages-why-we-disable-it-for-databases/); [Settling the Myth of Transparent HugePages for Databases](https://www.percona.com/blog/settling-the-myth-of-transparent-hugepages-for-databases/).
 
-This page was really helpful figuring out the issue: [Huge Pages are a Good Idea (evanjones.ca)](https://www.evanjones.ca/hugepages-are-a-good-idea.html) so work to do.
+This page was helpful figuring out the issue: [Huge Pages are a Good Idea (evanjones.ca)](https://www.evanjones.ca/hugepages-are-a-good-idea.html).
