@@ -102,7 +102,7 @@ jeprof --show_bytes --pdf fdbserver jeprof.82759.48.i48.heap > figure.pdf
 
 The resultant `figure.pdf` has accounting of all `malloc` calls made by `fdb`; not counted are the `mmap` "magazine" allocations done by `FastAlloc`.
 
-See [Leak Checking](https://github.com/jemalloc/jemalloc/wiki/Use-Case%3A-Leak-Checking) and [Heap Profiling](https://github.com/jemalloc/jemalloc/wiki/Use-Case%3A-Heap-Profiling).
+See [Leak Checking](https://github.com/jemalloc/jemalloc/wiki/Use-Case%3A-Leak-Checking) and [Heap Profiling](https://github.com/jemalloc/jemalloc/wiki/Use-Case%3A-Heap-Profiling). Also see [fdbserver 7.x on sqlite OOM on RHEL9](https://github.com/apple/foundationdb/wiki/fdbserver-7.x-on-sqlite-OOM-on-RHEL9) if inexplicable rising resident memory.
 
 ### Option 2: Follow these steps to obtain heap profiles
 
