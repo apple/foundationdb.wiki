@@ -9,3 +9,4 @@ See [How to use, monitor, and disable transparent hugepages in Red Hat Enterpris
 ## References
 
 1. <a name="disable">[Disable Transparent HugePages](https://docs.oracle.com/en/database/oracle/oracle-database/19/ladbi/disabling-transparent-hugepages.html) when you run OracleDB, [Transparent Huge Pages: Why We Disable It for Databases | PingCAP](https://www.pingcap.com/blog/transparent-huge-pages-why-we-disable-it-for-databases/), [Settling the Myth of Transparent HugePages for Databases](https://www.percona.com/blog/settling-the-myth-of-transparent-hugepages-for-databases/)
+1. This page was helpful: [Huge Pages are a Good Idea (evanjones.ca)](https://www.evanjones.ca/hugepages-are-a-good-idea.html).
