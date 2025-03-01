@@ -18,47 +18,31 @@ with-malloc-conf=prof:true,prof_prefix:/var/tmp/fdbserver
    INSTALL_DIR "${JEMALLOC_DIR}"
 ```
 
-Note `--with-malloc-conf` option is used for configuring jemalloc. This is needed because `fdbmonitor` can't set the environmental variable `MALLOC_CONF` when invoking `fdbserver`. Build `fdb` with `USE_CUSTOM_JEMALLOC` (v7.3) set to `ON` to trigger a build that includes a `jemalloc` with above `--with-malloc-conf` changes.
-
-Another change needed is to remove `SignalSafeUnwind.*`, because `chain_dl_iterate_phdr` in glibc was overwritten in the file, which causes deadlocks during jemalloc initialization. As a result, `SlowTaskWorkload.actor.cpp` should also be removed. Finally, `flow` should be linked with `jemalloc` so that many binaries can link correctly.
+Note `--with-malloc-conf` option is used for configuring jemalloc. This is needed because `fdbmonitor` can't set the environmental variable `MALLOC_CONF` when invoking `fdbserver`. Build `fdb` with `USE_CUSTOM_JEMALLOC` (v7.3) set to `ON` to trigger a build that includes a `jemalloc` with above `--with-malloc-conf` changes. Note in developer okteto, jemalloc is precompiled, so we can just overwrite the library by doing:
 
 ```
-diff --git a/fdbserver/CMakeLists.txt b/fdbserver/CMakeLists.txt
-index 31d8c3ed8..bd6d32f9c 100644
---- a/fdbserver/CMakeLists.txt
-+++ b/fdbserver/CMakeLists.txt
-@@ -280,7 +280,7 @@ set(FDBSERVER_SRCS
-   workloads/Sideband.actor.cpp
-   workloads/SidebandSingle.actor.cpp
-   workloads/SimpleAtomicAdd.actor.cpp
--  workloads/SlowTaskWorkload.actor.cpp
-+#  workloads/SlowTaskWorkload.actor.cpp
-   workloads/SnapTest.actor.cpp
-   workloads/SpecialKeySpaceCorrectness.actor.cpp
-   workloads/StatusWorkload.actor.cpp
-diff --git a/flow/CMakeLists.txt b/flow/CMakeLists.txt
-index 5cd37810b..801c8e732 100644
---- a/flow/CMakeLists.txt
-+++ b/flow/CMakeLists.txt
-@@ -55,8 +55,8 @@ set(FLOW_SRCS
-   Profiler.actor.cpp
-   Profiler.h
-   SendBufferIterator.h
--  SignalSafeUnwind.cpp
--  SignalSafeUnwind.h
-+#  SignalSafeUnwind.cpp
-+#  SignalSafeUnwind.h
-   SimpleOpt.h
-   StreamCipher.h
-   SystemMonitor.cpp
-@@ -135,6 +135,7 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config.h.cmake ${CMAKE_CURRENT_BINARY
- add_flow_target(STATIC_LIBRARY NAME flow SRCS ${FLOW_SRCS})
- target_link_libraries(flow PRIVATE stacktrace)
- target_link_libraries(flow PUBLIC fmt::fmt)
-+target_link_libraries(flow PRIVATE jemalloc)
+# cd tmp && curl -Ls https://github.com/jemalloc/jemalloc/releases/download/5.3.0/jemalloc-5.3.0.tar.bz2 -o jemalloc.tar.bz2 && \
+    echo "2db82d1e7119df3e71b7640219b6dfe84789bc0537983c3b7ac4f7189aecfeaa  jemalloc.tar.bz2" > jemalloc-sha.txt && \
+    sha256sum --quiet -c jemalloc-sha.txt && \
+    mkdir -p /opt/jemalloc_5.3.0 && \
+    tar --strip-components 1 --no-same-owner --no-same-permissions --directory /opt/jemalloc_5.3.0 -xjf jemalloc.tar.bz2 && \
+    cd /opt/jemalloc_5.3.0 && \
+    ./configure --enable-static --disable-cxx --enable-prof --enable-stats --with-malloc-conf=prof:true,prof_prefix:/var/tmp/fdbserver  && \
+    make -j32 && \
+    cd ../  && \
+    rm -rf /tmp/*
+```
 
- add_flow_target(STATIC_LIBRARY NAME flow_sampling SRCS ${FLOW_SRCS})
- target_link_libraries(flow_sampling PRIVATE stacktrace)
+Another change needed is to remove `SignalSafeUnwind.*`, because `chain_dl_iterate_phdr` in glibc was overwritten in the file, which causes deadlocks during jemalloc initialization. As a result, `SlowTaskWorkload.actor.cpp` should also be removed. Finally, `flow` should be linked with `jemalloc` so that many binaries can link correctly:
+
+```
+    target_link_libraries(${ft} PRIVATE stacktrace)
+    target_link_libraries(${ft} PUBLIC fmt::fmt SimpleOpt crc32 libb64)
++    target_link_libraries(${ft} PRIVATE jemalloc)
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(${ft} PRIVATE folly_memcpy)
+        target_compile_definitions(${ft} PRIVATE WITH_FOLLY_MEMCPY)
+    endif()
 ```
 
 To debug OOM, we may want to dump the profile when FDB exits with an error. The following change achieves this:
